@@ -60,6 +60,3 @@ def init_db():
             "Control Panel, then check DATABASE_URL in database.py (user, password, port).\n"
             f"Details: {exc.orig}"
         ) from None
-
-
-
