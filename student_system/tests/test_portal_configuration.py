@@ -1,4 +1,6 @@
 import main
+import models
+from tests.conftest import TestingSessionLocal
 
 
 def test_swagger_and_openapi_are_disabled(client):
@@ -35,7 +37,6 @@ def test_google_sign_in_creates_evSU_student_account(client, monkeypatch):
         json={"credential": "test-google-id-token-value"},
     )
     assert response.status_code == 200
-    assert response.json()["requires_totp"] is False
     assert response.json()["user"]["email"] == "student@evsu.edu.ph"
     assert response.json()["token"]
 
@@ -70,17 +71,56 @@ def test_student_password_registration_and_login(client):
         },
     )
     assert registered.status_code == 200
-    secret = registered.json()["totp_secret"]
+    assert registered.json()["email"] == "student@evsu.edu.ph"
 
-    code = main.pyotp.TOTP(secret).now()
     logged_in = client.post(
         "/api/auth/client/login",
         json={
             "email": "student@evsu.edu.ph",
             "password": "student123",
-            "otp_code": code,
         },
     )
     assert logged_in.status_code == 200
     assert logged_in.json()["user"]["role"] == "client"
     assert logged_in.json()["token"]
+
+
+def test_student_with_existing_authenticator_can_sign_in_without_code(client, monkeypatch):
+    db = TestingSessionLocal()
+    db.add(
+        models.User(
+            full_name="EVSU Student",
+            email="student@evsu.edu.ph",
+            password_hash=main.hash_password("student123"),
+            role="client",
+            totp_secret="existing-secret",
+            totp_enabled=True,
+        )
+    )
+    db.commit()
+    db.close()
+
+    logged_in = client.post(
+        "/api/auth/client/login",
+        json={"email": "student@evsu.edu.ph", "password": "student123"},
+    )
+    assert logged_in.status_code == 200
+    assert logged_in.json()["token"]
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "test-client-id")
+    monkeypatch.setattr(
+        main.id_token,
+        "verify_oauth2_token",
+        lambda *args: {
+            "email": "student@evsu.edu.ph",
+            "email_verified": True,
+            "sub": "google-user-existing",
+            "name": "EVSU Student",
+        },
+    )
+    google_login = client.post(
+        "/api/auth/client/google",
+        json={"credential": "test-google-id-token-value"},
+    )
+    assert google_login.status_code == 200
+    assert google_login.json()["token"]

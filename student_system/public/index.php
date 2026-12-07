@@ -398,14 +398,6 @@ $apiBaseJson = json_encode(
       resize: vertical;
     }
 
-    .otp-input {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.35em;
-      text-align: center;
-    }
-
     .field-error {
       color: var(--danger);
       font-size: 12px;
@@ -423,42 +415,6 @@ $apiBaseJson = json_encode(
       border: 1px solid #f2dfa4;
       color: #6b4e0b;
       font-size: 12.5px;
-    }
-
-    .setup-card {
-      margin-top: 14px;
-      padding: 18px;
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-md);
-      background: #fbf9f6;
-      text-align: center;
-    }
-
-    .setup-card img {
-      display: block;
-      width: 168px;
-      height: 168px;
-      margin: 12px auto;
-      padding: 8px;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-    }
-
-    .secret-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 10px 0 14px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px dashed var(--line-strong);
-      font-family: ui-monospace, monospace;
-      font-size: 12px;
-      word-break: break-all;
-      text-align: left;
     }
 
     /* Dashboard Header & Tabs */
@@ -1100,7 +1056,6 @@ $apiBaseJson = json_encode(
     #hub-toast.error{background:var(--danger)} #hub-toast.success{background:var(--success)}
     .hub-profile-gate{border-left:4px solid var(--gold)}
     .hub-selected{border-color:var(--maroon);box-shadow:0 0 0 2px rgba(122,17,22,.12)}
-    .hub-secret{word-break:break-all;font-family:monospace;background:#f7f5f2;padding:8px;border-radius:8px}
     @media(max-width:850px){.hub-split{grid-template-columns:1fr}}
     @media(max-width:560px){.hub-form-grid{grid-template-columns:1fr}.hub-form-grid .wide{grid-column:auto}.hub-wrap{padding:0 12px;margin-top:18px}.hub-card{padding:16px}}
   </style>
@@ -1139,16 +1094,11 @@ $apiBaseJson = json_encode(
           <div id="hub-student-login">
             <p class="hub-muted">Use your verified EVSU Google account. Personal Google passwords are never requested by ScholarHub.</p>
             <div id="google-signin"></div>
-            <div id="hub-totp-challenge" hidden>
-              <div class="hub-field"><label for="hub-login-totp">Authenticator code</label><input id="hub-login-totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>
-              <button class="button" type="button" id="hub-totp-submit">Verify and continue</button>
-            </div>
             <div id="hub-password-login">
               <p class="hub-muted"><strong>Or sign in with EVSU account</strong></p>
               <form id="hub-student-password-form">
                 <div class="hub-field"><label for="hub-student-email">EVSU email</label><input id="hub-student-email" type="email" required autocomplete="username" placeholder="juan.delacruz@evsu.edu.ph"></div>
                 <div class="hub-field"><label for="hub-student-password">Password</label><input id="hub-student-password" type="password" required autocomplete="current-password"></div>
-                <div class="hub-field"><label for="hub-student-otp">Google Authenticator code</label><input id="hub-student-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code" required></div>
                 <button class="button" type="submit">Sign in as student</button>
               </form>
               <button class="button secondary" type="button" id="hub-student-register-toggle">Create student account</button>
@@ -1156,13 +1106,8 @@ $apiBaseJson = json_encode(
                 <div class="hub-field"><label for="hub-register-name">Full name</label><input id="hub-register-name" type="text" required minlength="2"></div>
                 <div class="hub-field"><label for="hub-register-email">EVSU email</label><input id="hub-register-email" type="email" required autocomplete="email" placeholder="juan.delacruz@evsu.edu.ph"></div>
                 <div class="hub-field"><label for="hub-register-password">Password</label><input id="hub-register-password" type="password" required minlength="6" autocomplete="new-password"></div>
-                <button class="button" type="submit">Create account and set up authenticator</button>
+                <button class="button" type="submit">Create student account</button>
               </form>
-              <div id="hub-register-setup" hidden>
-                <p class="hub-muted">Scan this QR code in Google Authenticator, then use the 6-digit code to sign in.</p>
-                <img id="hub-register-qr" alt="Google Authenticator QR code" width="180" height="180">
-                <p class="hub-secret" id="hub-register-secret"></p>
-              </div>
             </div>
           </div>
           <form id="hub-admin-login" hidden>
@@ -1220,7 +1165,6 @@ $apiBaseJson = json_encode(
           <div class="hub-field"><label>Verified notification email</label><input id="profile-email" readonly></div>
           <div class="wide"><button class="button" type="submit">Save profile</button></div>
         </form></div>
-        <div class="hub-card"><h2>Optional Google Authenticator</h2><p class="hub-muted">Add an extra verification step to your ScholarHub sign-in.</p><div class="hub-actions"><button class="button secondary" id="hub-totp-setup" type="button">Set up authenticator</button><button class="button secondary" id="hub-totp-disable" type="button">Disable authenticator</button></div><div id="hub-totp-setup-area" hidden><img id="hub-totp-qr" alt="Authenticator setup QR code" width="180" height="180"><p class="hub-secret" id="hub-totp-secret"></p><div class="hub-inline"><input id="hub-totp-enable-code" inputmode="numeric" maxlength="6" placeholder="6-digit code"><button class="button" id="hub-totp-enable" type="button">Enable</button></div></div><div id="hub-totp-disable-area" hidden><div class="hub-inline"><input id="hub-totp-disable-code" inputmode="numeric" maxlength="6" placeholder="6-digit code"><button class="button" id="hub-totp-disable-confirm" type="button">Confirm disable</button></div></div></div>
       </section>
     </section>
 
@@ -1268,7 +1212,7 @@ $apiBaseJson = json_encode(
           <div class="auth-highlights">
             <div class="highlight-item">
               <div class="highlight-dot">1</div>
-              <div><strong>EVSU Account + Google Authenticator:</strong> Protected student login using your official <code>@evsu.edu.ph</code> email and 6-digit TOTP code.</div>
+              <div><strong>EVSU Account:</strong> Sign in with your official <code>@evsu.edu.ph</code> email and password.</div>
             </div>
             <div class="highlight-item">
               <div class="highlight-dot">2</div>
@@ -1286,7 +1230,7 @@ $apiBaseJson = json_encode(
       <div class="auth-card">
         <div class="eyebrow" id="portal-eyebrow">Student Portal</div>
         <h2 id="auth-title">Student Sign In</h2>
-        <p class="subtle" id="auth-subtitle">Sign in using your EVSU email and Google Authenticator code.</p>
+        <p class="subtle" id="auth-subtitle">Sign in using your EVSU email and password.</p>
 
         <div class="segmented" role="tablist" aria-label="Select portal">
           <button type="button" class="active" data-role="client" role="tab" aria-selected="true">Student Login</button>
@@ -1308,14 +1252,9 @@ $apiBaseJson = json_encode(
             <label for="login-password">Password</label>
             <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
           </div>
-          <div class="field" id="otp-field">
-            <label for="login-otp">Google Authenticator code <small>6 digits</small></label>
-            <input id="login-otp" class="otp-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000">
-            <span id="login-otp-error" class="field-error" hidden></span>
-          </div>
           <button class="button wide" id="login-submit" type="submit">Sign in</button>
           <div class="hint-box" id="login-hint">
-            <span>Open <strong>Google Authenticator</strong> on your phone and enter the current 6-digit code linked to your EVSU email.</span>
+            <span>Sign in with your official <strong>@evsu.edu.ph</strong> account credentials.</span>
           </div>
         </form>
 
@@ -1333,23 +1272,11 @@ $apiBaseJson = json_encode(
             <label for="register-password">Password <small>Min. 6 characters</small></label>
             <input id="register-password" type="password" minlength="6" autocomplete="new-password" placeholder="Create a strong password" required>
           </div>
-          <button class="button wide" id="register-submit" type="submit">Register &amp; Set Up Authenticator</button>
+          <button class="button wide" id="register-submit" type="submit">Create student account</button>
           <div class="hint-box">
-            <span>After registering, scan the generated QR code using <strong>Google Authenticator</strong> to activate two-factor sign-in.</span>
+            <span>Use your official <strong>@evsu.edu.ph</strong> email and create a password to register.</span>
           </div>
         </form>
-
-        <div id="setup-card" class="setup-card" hidden>
-          <div class="eyebrow">Step 2 of 2</div>
-          <h3 style="margin: 4px 0 6px;">Link Google Authenticator</h3>
-          <p class="subtle" style="margin: 0; font-size: 13px;">Scan this QR code in Google Authenticator, or enter the setup key manually.</p>
-          <img id="setup-qr" alt="Google Authenticator QR code">
-          <div class="secret-box">
-            <span id="setup-secret"></span>
-            <button type="button" class="button secondary small" id="copy-secret-btn">Copy</button>
-          </div>
-          <button type="button" class="button wide" id="setup-done">I scanned it &mdash; Continue to Sign In</button>
-        </div>
       </div>
     </section>
 
@@ -1729,11 +1656,11 @@ $apiBaseJson = json_encode(
     }
 
     function clearInlineErrors() {
-      ["login-email-error", "login-otp-error", "register-email-error"].forEach((id) => {
+      ["login-email-error", "register-email-error"].forEach((id) => {
         $(id).hidden = true;
         $(id).textContent = "";
       });
-      ["login-email", "login-otp", "register-email"].forEach((id) => $(id).classList.remove("invalid"));
+      ["login-email", "register-email"].forEach((id) => $(id).classList.remove("invalid"));
     }
 
     function showFieldError(inputId, errorId, message) {
@@ -1753,8 +1680,6 @@ $apiBaseJson = json_encode(
 
       const isAdmin = role === "admin";
       $("mode-switch").hidden = isAdmin;
-      $("otp-field").hidden = isAdmin;
-      $("login-otp").required = !isAdmin;
       $("portal-eyebrow").textContent = isAdmin ? "Administrator Portal" : "Student Portal";
       $("login-email-label").innerHTML = isAdmin
         ? "Administrator email"
@@ -1762,7 +1687,7 @@ $apiBaseJson = json_encode(
       $("login-email").placeholder = isAdmin ? "admin@evsu.edu.ph" : "juan.delacruz@evsu.edu.ph";
       $("login-hint").innerHTML = isAdmin
         ? "<span>Sign in with your authorized <strong>ScholarHub administrator</strong> credentials to access client logs and email notifications.</span>"
-        : "<span>Open <strong>Google Authenticator</strong> on your phone and enter the current 6-digit code linked to your EVSU email.</span>";
+        : "<span>Sign in with your official <strong>@evsu.edu.ph</strong> account credentials.</span>";
 
       if (isAdmin) {
         setMode("login");
@@ -1777,17 +1702,16 @@ $apiBaseJson = json_encode(
       const isAdmin = state.role === "admin";
       $("login-form").hidden = mode !== "login";
       $("register-form").hidden = mode !== "register";
-      $("setup-card").hidden = true;
 
       if (isAdmin) {
         $("auth-title").textContent = "Administrator Sign In";
         $("auth-subtitle").textContent = "Access the scholarship review desk and client application logs.";
       } else if (mode === "login") {
         $("auth-title").textContent = "Student Sign In";
-        $("auth-subtitle").textContent = "Use your official EVSU email and Google Authenticator code.";
+        $("auth-subtitle").textContent = "Use your official EVSU email and password.";
       } else {
         $("auth-title").textContent = "Create Student Account";
-        $("auth-subtitle").textContent = "Register with your @evsu.edu.ph email and pair Google Authenticator.";
+        $("auth-subtitle").textContent = "Register with your official @evsu.edu.ph email and create a password.";
       }
 
       document.querySelectorAll("[data-mode]").forEach((btn) => {
@@ -2316,27 +2240,6 @@ $apiBaseJson = json_encode(
       btn.addEventListener("click", () => setMode(btn.dataset.mode));
     });
 
-    $("login-otp").addEventListener("input", (e) => {
-      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
-    });
-
-    $("copy-secret-btn").addEventListener("click", async () => {
-      const secretText = $("setup-secret").dataset.rawSecret || "";
-      if (!secretText) return;
-      try {
-        await navigator.clipboard.writeText(secretText);
-        notify("Authenticator setup key copied.", "success");
-      } catch {
-        notify("Could not copy automatically. Please highlight and copy the key.", "error");
-      }
-    });
-
-    $("setup-done").addEventListener("click", () => {
-      $("setup-card").hidden = true;
-      setMode("login");
-      $("login-otp").focus();
-    });
-
     $("register-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       clearInlineErrors();
@@ -2354,24 +2257,20 @@ $apiBaseJson = json_encode(
       }
 
       const btn = $("register-submit");
-      setButtonBusy(btn, true, "Creating account...", "Register & Set Up Authenticator");
+      setButtonBusy(btn, true, "Creating account...", "Create student account");
       try {
         const result = await api("/api/auth/client/register", {
           method: "POST",
           body: JSON.stringify({ full_name: fullName, email, password })
         });
-        $("setup-qr").src = result.qr_code_base64;
-        $("setup-secret").textContent = `Key: ${result.totp_secret}`;
-        $("setup-secret").dataset.rawSecret = result.totp_secret;
         $("login-email").value = result.email;
-        $("login-form").hidden = true;
         $("register-form").hidden = true;
-        $("setup-card").hidden = false;
-        notify("Student account created! Scan the QR code with Google Authenticator.", "success");
+        setMode("login");
+        notify("Student account created. You can now sign in.", "success");
       } catch (err) {
         notify(err.message, "error");
       } finally {
-        setButtonBusy(btn, false, "", "Register & Set Up Authenticator");
+        setButtonBusy(btn, false, "", "Create student account");
       }
     });
 
@@ -2380,15 +2279,9 @@ $apiBaseJson = json_encode(
       clearInlineErrors();
       const email = $("login-email").value.trim();
       const password = $("login-password").value;
-      const otp = $("login-otp").value.trim();
-
       if (state.role === "client") {
         if (!isEvsuEmail(email)) {
           showFieldError("login-email", "login-email-error", "Student sign-in requires an @evsu.edu.ph email address.");
-          return;
-        }
-        if (!/^\d{6}$/.test(otp)) {
-          showFieldError("login-otp", "login-otp-error", "Enter the 6-digit code from Google Authenticator.");
           return;
         }
       }
@@ -2398,15 +2291,12 @@ $apiBaseJson = json_encode(
       try {
         const payload = { email, password };
         const endpoint = state.role === "admin" ? "/api/auth/admin/login" : "/api/auth/client/login";
-        if (state.role === "client") payload.otp_code = otp;
-
         const result = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
         state.token = result.token;
         state.user = result.user;
         localStorage.setItem("scholarhub_token", state.token);
         localStorage.setItem("scholarhub_user", JSON.stringify(state.user));
         $("login-password").value = "";
-        $("login-otp").value = "";
         showDashboard();
         notify(`Welcome back, ${state.user.full_name}!`, "success");
       } catch (err) {
@@ -2610,7 +2500,6 @@ $apiBaseJson = json_encode(
       profile: null,
       profileComplete: false,
       googleClientId: "",
-      challenge: "",
       scholarships: [],
       selectedScholarship: null,
       applications: [],
@@ -2665,8 +2554,6 @@ $apiBaseJson = json_encode(
       hub.user = result.user;
       localStorage.setItem("scholarhub_token", hub.token);
       localStorage.setItem("scholarhub_user", JSON.stringify(hub.user));
-      hub.challenge = "";
-      byId("hub-totp-challenge").hidden = true;
       byId("hub-auth-error").textContent = "";
       showHubDashboard().catch((error) => hubMessage(error.message, "error"));
     }
@@ -2998,8 +2885,7 @@ $apiBaseJson = json_encode(
           method: "POST",
           body: JSON.stringify({
             email: byId("hub-student-email").value,
-            password: byId("hub-student-password").value,
-            otp_code: byId("hub-student-otp").value
+            password: byId("hub-student-password").value
           })
         });
         storeHubSession(result);
@@ -3008,7 +2894,6 @@ $apiBaseJson = json_encode(
 
     byId("hub-student-register-toggle").addEventListener("click", () => {
       byId("hub-student-register-form").hidden = !byId("hub-student-register-form").hidden;
-      byId("hub-register-setup").hidden = true;
     });
 
     byId("hub-student-register-form").addEventListener("submit", async (event) => {
@@ -3023,12 +2908,9 @@ $apiBaseJson = json_encode(
             password: byId("hub-register-password").value
           })
         });
-        byId("hub-register-qr").src = result.qr_code_base64;
-        byId("hub-register-secret").textContent = `Setup key: ${result.totp_secret}`;
-        byId("hub-register-setup").hidden = false;
         byId("hub-student-register-form").hidden = true;
         byId("hub-student-email").value = result.email;
-        hubMessage("Account created. Add the setup key to Google Authenticator, then sign in with its 6-digit code.", "success");
+        hubMessage("Account created. You can now sign in.", "success");
       } catch (error) { byId("hub-auth-error").textContent = error.message; }
     });
 
@@ -3046,13 +2928,6 @@ $apiBaseJson = json_encode(
       clearHubSession();
       showHubAuth();
     }));
-
-    byId("hub-totp-submit").addEventListener("click", async () => {
-      try {
-        const result = await hubApi("/api/auth/client/totp/verify", { method: "POST", body: JSON.stringify({ challenge_token: hub.challenge, code: byId("hub-login-totp").value }) });
-        storeHubSession(result);
-      } catch (error) { byId("hub-auth-error").textContent = error.message; }
-    });
 
     document.querySelectorAll("[data-student-tab]").forEach((button) => button.addEventListener("click", () => {
       const tab = button.dataset.studentTab;
@@ -3156,20 +3031,6 @@ $apiBaseJson = json_encode(
       } catch (error) { hubMessage(error.message, "error"); }
     });
     byId("hub-delivery-refresh").addEventListener("click", () => loadDeliveryLog().catch((error) => hubMessage(error.message, "error")));
-    byId("hub-totp-setup").addEventListener("click", async () => {
-      try { const result = await hubApi("/api/client/totp/setup", { method: "POST" }); byId("hub-totp-qr").src = result.qr_code_base64; byId("hub-totp-secret").textContent = result.secret; byId("hub-totp-setup-area").hidden = false; }
-      catch (error) { hubMessage(error.message, "error"); }
-    });
-    byId("hub-totp-enable").addEventListener("click", async () => {
-      try { await hubApi("/api/client/totp/enable", { method: "POST", body: JSON.stringify({ code: byId("hub-totp-enable-code").value }) }); byId("hub-totp-setup-area").hidden = true; hubMessage("Authenticator enabled.", "success"); }
-      catch (error) { hubMessage(error.message, "error"); }
-    });
-    byId("hub-totp-disable").addEventListener("click", () => { byId("hub-totp-disable-area").hidden = !byId("hub-totp-disable-area").hidden; });
-    byId("hub-totp-disable-confirm").addEventListener("click", async () => {
-      try { await hubApi("/api/client/totp/disable", { method: "POST", body: JSON.stringify({ code: byId("hub-totp-disable-code").value }) }); byId("hub-totp-disable-area").hidden = true; hubMessage("Authenticator disabled.", "success"); }
-      catch (error) { hubMessage(error.message, "error"); }
-    });
-
     async function startHub() {
       showHubAuth();
       try {
@@ -3196,10 +3057,7 @@ $apiBaseJson = json_encode(
               byId("hub-auth-error").textContent = "";
               try {
                 const result = await hubApi("/api/auth/client/google", { method: "POST", body: JSON.stringify({ credential: response.credential }) });
-                if (result.requires_totp) {
-                  hub.challenge = result.challenge_token;
-                  byId("hub-totp-challenge").hidden = false;
-                } else storeHubSession(result);
+                storeHubSession(result);
               } catch (error) { byId("hub-auth-error").textContent = error.message; }
             }
           });

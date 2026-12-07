@@ -39,7 +39,6 @@ class StudentRegister(BaseModel):
 class StudentLogin(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=1, max_length=255)
-    otp_code: str = Field(..., pattern=r"^\d{6}$")
 
 
 class AdminLogin(BaseModel):
@@ -67,14 +66,6 @@ class StudentProfileResponse(BaseModel):
     gwa: Decimal | None = None
     contact_number: str | None = None
     is_complete: bool
-
-
-class TotpCodeRequest(BaseModel):
-    code: str = Field(..., pattern=r"^\d{6}$")
-
-
-class TotpVerificationRequest(TotpCodeRequest):
-    challenge_token: str = Field(..., min_length=20)
 
 
 class ScholarshipFields(BaseModel):

@@ -3,8 +3,6 @@ uvicorn
 sqlalchemy
 pymysql
 cryptography  # only needed if your MySQL 8 account uses a password
-pyotp
-qrcode[pil]
 email-validator
 google-auth
 python-multipart
