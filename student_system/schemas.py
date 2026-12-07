@@ -84,7 +84,6 @@ class ScholarshipFields(BaseModel):
     grant_amount: str = Field(..., min_length=1, max_length=80)
     opportunity_url: str | None = Field(default=None, max_length=2048)
     deadline: date
-    slots: int = Field(default=50, ge=1)
     description: str = Field(..., min_length=1)
     benefits: str = ""
     qualifications: str = ""
