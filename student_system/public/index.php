@@ -1240,7 +1240,7 @@ $apiBaseJson = json_encode(
           <div class="hub-field"><label for="admin-scholarship-title">Title</label><input id="admin-scholarship-title" required></div><div class="hub-field"><label for="admin-scholarship-provider">Provider</label><input id="admin-scholarship-provider" required></div>
           <div class="hub-field"><label for="admin-scholarship-category">Category</label><input id="admin-scholarship-category" value="Academic"></div><div class="hub-field"><label for="admin-scholarship-amount">Grant / benefit amount</label><input id="admin-scholarship-amount" required></div>
           <div class="hub-field wide"><label for="admin-scholarship-link">Official opportunity / application link (optional)</label><input id="admin-scholarship-link" type="url" maxlength="2048" placeholder="https://example.org/scholarship/apply"><span class="hub-muted">Students can open this link from the scholarship details.</span></div>
-          <div class="hub-field"><label for="admin-scholarship-deadline">Deadline</label><input id="admin-scholarship-deadline" type="date" required></div><div class="hub-field"><label for="admin-scholarship-slots">Slots</label><input id="admin-scholarship-slots" type="number" min="1" value="50" required></div>
+          <div class="hub-field"><label for="admin-scholarship-deadline">Deadline</label><input id="admin-scholarship-deadline" type="date" required></div>
           <div class="hub-field wide"><label for="admin-scholarship-description">Description</label><textarea id="admin-scholarship-description" required></textarea></div><div class="hub-field wide"><label for="admin-scholarship-benefits">Benefits</label><textarea id="admin-scholarship-benefits"></textarea></div>
           <div class="hub-field wide"><label for="admin-scholarship-qualifications">Qualifications</label><textarea id="admin-scholarship-qualifications"></textarea></div><div class="hub-field wide"><label for="admin-scholarship-requirements">Requirements (one per line)</label><textarea id="admin-scholarship-requirements" required></textarea></div>
           <label class="hub-field wide"><span><input id="admin-scholarship-recommended" type="checkbox"> Mark as recommended</span></label>
@@ -2927,7 +2927,6 @@ $apiBaseJson = json_encode(
       byId("admin-scholarship-amount").value = scholarship.grant_amount;
       byId("admin-scholarship-link").value = scholarship.opportunity_url || "";
       byId("admin-scholarship-deadline").value = scholarship.deadline;
-      byId("admin-scholarship-slots").value = scholarship.slots;
       byId("admin-scholarship-description").value = scholarship.description;
       byId("admin-scholarship-benefits").value = scholarship.benefits;
       byId("admin-scholarship-qualifications").value = scholarship.qualifications;
@@ -2940,7 +2939,6 @@ $apiBaseJson = json_encode(
     function resetScholarshipForm() {
       byId("hub-admin-scholarship-form").reset();
       byId("admin-scholarship-id").value = "";
-      byId("admin-scholarship-slots").value = "50";
       byId("hub-scholarship-form-heading").textContent = "Create scholarship";
       byId("hub-scholarship-recipients-field").hidden = false;
     }
@@ -3129,7 +3127,6 @@ $apiBaseJson = json_encode(
         grant_amount: byId("admin-scholarship-amount").value.trim(),
         opportunity_url: byId("admin-scholarship-link").value.trim() || null,
         deadline: byId("admin-scholarship-deadline").value,
-        slots: Number(byId("admin-scholarship-slots").value),
         description: byId("admin-scholarship-description").value.trim(),
         benefits: byId("admin-scholarship-benefits").value.trim(),
         qualifications: byId("admin-scholarship-qualifications").value.trim(),
