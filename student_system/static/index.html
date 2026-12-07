@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <title>Student Records System</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { color: #800000; }
+    form, .toolbar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    input, button { padding: 0.45rem; }
+    button { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+    th { background: #800000; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Student Records System</h1>
+
+  <form id='student-form'>
+    <input type='hidden' id='student-id'>
+    <input id='name' placeholder='Full name' maxlength='100' required>
+    <input id='course' placeholder='Course (e.g. BSIT)' maxlength='50' required>
+    <input id='year' type='number' min='1' max='5' placeholder='Year' required>
+    <button type='submit' id='save-btn'>Add student</button>
+    <button type='button' id='cancel-btn' hidden>Cancel</button>
+  </form>
+
+  <div class='toolbar'>
+    <input id='search' placeholder='Search by name'>
+    <button type='button' id='search-btn'>Search</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Course</th><th>Year</th><th>Actions</th></tr>
+    </thead>
+    <tbody id='rows'></tbody>
+  </table>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    async function loadStudents() {
+      const q = $('search').value.trim();
+      const res = await fetch('/students' + (q ? '?search=' + encodeURIComponent(q) : ''));
+      const students = await res.json();
+      const rows = $('rows');
+      rows.replaceChildren();
+      for (const s of students) {
+        const tr = document.createElement('tr');
+        for (const value of [s.id, s.name, s.course, s.year_level]) {
+          const td = document.createElement('td');
+          td.textContent = value; // textContent keeps typed text from running as HTML
+          tr.appendChild(td);
+        }
+        const actions = document.createElement('td');
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => startEdit(s);
+        const delBtn = document.createElement('button');
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => removeStudent(s.id);
+        actions.append(editBtn, ' ', delBtn);
+        tr.appendChild(actions);
+        rows.appendChild(tr);
+      }
+    }
+
+    function startEdit(s) {
+      $('student-id').value = s.id;
+      $('name').value = s.name;
+      $('course').value = s.course;
+      $('year').value = s.year_level;
+      $('save-btn').textContent = 'Update student';
+      $('cancel-btn').hidden = false;
+    }
+
+    function resetForm() {
+      $('student-form').reset();
+      $('student-id').value = '';
+      $('save-btn').textContent = 'Add student';
+      $('cancel-btn').hidden = true;
+    }
+
+    async function removeStudent(id) {
+      if (!confirm('Delete this student?')) return;
+      await fetch('/students/' + id, { method: 'DELETE' });
+      loadStudents();
+    }
+
+    $('student-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('student-id').value;
+      const res = await fetch(id ? '/students/' + id : '/students', {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: $('name').value.trim(),
+          course: $('course').value.trim(),
+          year_level: Number($('year').value),
+        }),
+      });
+      if (!res.ok) { alert('Could not save the student. Check the values.'); return; }
+      resetForm();
+      loadStudents();
+    });
+
+    $('cancel-btn').onclick = resetForm;
+    $('search-btn').onclick = loadStudents;
+    loadStudents();
+  </script>
+</body>
+</html>
