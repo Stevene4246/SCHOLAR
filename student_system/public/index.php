@@ -1021,7 +1021,8 @@ $apiBaseJson = json_encode(
     }
   </style>
   <style>
-    .hub-wrap{max-width:1240px;margin:32px auto;padding:0 20px}
+    body{background:radial-gradient(ellipse at 12% 18%,rgba(217,164,38,.12),transparent 30%),#f6f4f1}
+    .hub-wrap{max-width:1160px;margin:clamp(24px,5vh,48px) auto;padding:0 20px}
     .hub-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);margin-bottom:20px}
     .hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
     .hub-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:20px;align-items:start}
@@ -1056,8 +1057,70 @@ $apiBaseJson = json_encode(
     #hub-toast.error{background:var(--danger)} #hub-toast.success{background:var(--success)}
     .hub-profile-gate{border-left:4px solid var(--gold)}
     .hub-selected{border-color:var(--maroon);box-shadow:0 0 0 2px rgba(122,17,22,.12)}
-    @media(max-width:850px){.hub-split{grid-template-columns:1fr}}
-    @media(max-width:560px){.hub-form-grid{grid-template-columns:1fr}.hub-form-grid .wide{grid-column:auto}.hub-wrap{padding:0 12px;margin-top:18px}.hub-card{padding:16px}}
+    #hub-auth{padding:0;overflow:hidden;border:1px solid rgba(88,11,15,.08);border-radius:28px;box-shadow:0 30px 80px rgba(42,16,16,.14)}
+    #hub-auth .hub-split{grid-template-columns:minmax(0,1fr) minmax(390px,.9fr);gap:0;align-items:stretch}
+    .hub-auth-intro{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:590px;overflow:hidden;padding:clamp(34px,5vw,64px);color:#fff;background:linear-gradient(145deg,#78151b 0%,#5a0d12 64%,#3f080c 100%)}
+    .hub-auth-intro:before,.hub-auth-intro:after{position:absolute;z-index:-1;content:"";border:1px solid rgba(255,255,255,.1);border-radius:50%;pointer-events:none}
+    .hub-auth-intro:before{width:440px;height:440px;right:-190px;top:-150px;box-shadow:0 0 0 38px rgba(255,255,255,.025),0 0 0 80px rgba(255,255,255,.02)}
+    .hub-auth-intro:after{width:240px;height:240px;right:-92px;bottom:-90px;background:radial-gradient(circle,rgba(217,164,38,.2),transparent 68%)}
+    .hub-auth-kicker{display:flex;align-items:center;gap:10px;color:#f5dc9c;font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+    .hub-auth-kicker:before{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(217,164,38,.17);content:""}
+    .hub-auth-intro h1{max-width:560px;margin:36px 0 16px;font-size:clamp(34px,4vw,52px);line-height:1.08;letter-spacing:-.055em}
+    .hub-auth-intro>div>p{max-width:460px;margin:0;color:rgba(255,255,255,.76);font-size:16px;line-height:1.75}
+    .hub-auth-benefits{display:grid;gap:18px;margin-top:42px}
+    .hub-auth-benefit{display:flex;align-items:flex-start;gap:14px}
+    .hub-auth-benefit-mark{display:grid;flex:0 0 34px;place-items:center;width:34px;height:34px;border:1px solid rgba(245,220,156,.35);border-radius:11px;color:#f5dc9c;font-size:12px;font-weight:800}
+    .hub-auth-benefit strong,.hub-auth-benefit span{display:block}
+    .hub-auth-benefit strong{margin:0 0 2px;color:#fff;font-size:14px}
+    .hub-auth-benefit span{color:rgba(255,255,255,.66);font-size:12px}
+    .hub-auth-foot{margin-top:42px;color:rgba(255,255,255,.52);font-size:11px;letter-spacing:.04em}
+    .hub-auth-panel{display:flex;flex-direction:column;justify-content:center;padding:clamp(30px,5vw,62px)}
+    .hub-auth-heading{margin-bottom:24px}
+    .hub-auth-heading h2{margin:8px 0 6px;font-size:30px;line-height:1.2;letter-spacing:-.04em}
+    .hub-auth-heading p{margin:0;color:var(--muted);font-size:14px}
+    .hub-auth-panel .hub-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 20px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#f8f6f3}
+    .hub-auth-panel .hub-tabs button{padding:10px 12px;border-color:transparent;border-radius:8px;background:transparent;color:var(--muted);font-size:13px;font-weight:700;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+    .hub-auth-panel .hub-tabs button.active{border-color:#eee7df;background:#fff;color:var(--maroon);box-shadow:0 2px 8px rgba(42,16,16,.08)}
+    #hub-student-login>p{margin:0 0 14px}
+    #google-signin{min-height:42px}
+    .hub-auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#918989;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .hub-auth-divider:before,.hub-auth-divider:after{height:1px;flex:1;background:var(--line);content:""}
+    .hub-auth-panel .hub-field{gap:7px;margin:12px 0}
+    .hub-auth-panel .hub-field label{color:#393333;font-size:12px}
+    .hub-auth-panel .hub-field input{min-height:46px;padding:11px 13px;border-color:#ded8d2;border-radius:10px;background:#fdfcfb;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+    .hub-auth-panel .hub-field input:focus{border-color:var(--maroon);background:#fff;box-shadow:0 0 0 3px rgba(122,17,22,.1);outline:none}
+    .hub-auth-panel .button{min-height:46px;border-radius:10px;font-weight:750;box-shadow:0 5px 12px rgba(122,17,22,.14)}
+    .hub-auth-panel .button.secondary{border-color:#e6dfd8;background:#fff;box-shadow:none}
+    #hub-student-register-toggle{width:100%;margin-top:12px}
+    #hub-student-register-form{margin-top:18px;padding-top:8px;border-top:1px solid var(--line)}
+    .hub-auth-panel #hub-auth-error{min-height:18px;margin:14px 0 0}
+    @media(max-width:850px){
+      .hub-split{grid-template-columns:1fr}
+      #hub-auth .hub-split{grid-template-columns:1fr}
+      .hub-auth-intro{min-height:auto;padding:34px 38px}
+      .hub-auth-intro h1{max-width:620px;margin-top:24px;font-size:clamp(32px,6vw,46px)}
+      .hub-auth-benefits{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+      .hub-auth-benefit{gap:9px}
+      .hub-auth-benefit-mark{flex-basis:30px;width:30px;height:30px}
+      .hub-auth-foot{margin-top:24px}
+      .hub-auth-panel{padding:34px 38px}
+    }
+    @media(max-width:560px){
+      .hub-form-grid{grid-template-columns:1fr}
+      .hub-form-grid .wide{grid-column:auto}
+      .hub-wrap{padding:0 12px;margin-top:16px}
+      .hub-card{padding:16px}
+      #hub-auth{border-radius:20px}
+      .hub-auth-intro{padding:28px 24px}
+      .hub-auth-intro h1{margin-top:20px;font-size:34px}
+      .hub-auth-intro>div>p{font-size:14px}
+      .hub-auth-benefits{grid-template-columns:1fr;gap:14px;margin-top:24px}
+      .hub-auth-foot{margin-top:24px}
+      .hub-auth-panel{padding:28px 24px}
+      .hub-auth-heading{margin-bottom:20px}
+      .hub-auth-heading h2{font-size:26px}
+    }
+    @media(prefers-reduced-motion:reduce){.hub-auth-panel .hub-tabs button,.hub-auth-panel .hub-field input{transition:none}}
   </style>
 </head>
 <body>
@@ -1080,22 +1143,44 @@ $apiBaseJson = json_encode(
 
   <main class="hub-wrap" id="hub-app">
     <section class="hub-card" id="hub-auth">
-      <div class="hub-split">
-        <div>
-          <div class="eyebrow">EVSU Office of Student Affairs &amp; Scholarships</div>
-          <h1>Scholarship opportunities, all in one place.</h1>
-          <p class="hub-muted">Students sign in with a verified @evsu.edu.ph Google account. Administrators can manage scholarship programs, review submissions, and send notifications.</p>
+      <div class="hub-split hub-auth-layout">
+        <div class="hub-auth-intro">
+          <div>
+            <div class="hub-auth-kicker">EVSU scholarship portal</div>
+            <h1>Your next opportunity starts here.</h1>
+            <p>Discover scholarships, apply with confidence, and follow every update from the EVSU Office of Student Affairs &amp; Scholarships.</p>
+            <div class="hub-auth-benefits">
+              <div class="hub-auth-benefit">
+                <span class="hub-auth-benefit-mark">01</span>
+                <div><strong>Find your fit</strong><span>Browse available scholarships and deadlines.</span></div>
+              </div>
+              <div class="hub-auth-benefit">
+                <span class="hub-auth-benefit-mark">02</span>
+                <div><strong>Apply with clarity</strong><span>Review requirements before you apply.</span></div>
+              </div>
+              <div class="hub-auth-benefit">
+                <span class="hub-auth-benefit-mark">03</span>
+                <div><strong>Stay up to date</strong><span>Track decisions and office notifications.</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hub-auth-foot">EASTERN VISAYAS STATE UNIVERSITY</div>
         </div>
-        <div>
+        <div class="hub-auth-panel">
+          <div class="hub-auth-heading">
+            <div class="eyebrow">Welcome to ScholarHub</div>
+            <h2>Sign in to continue</h2>
+            <p>Choose your account type to access your portal.</p>
+          </div>
           <div class="hub-tabs" aria-label="Choose sign-in type">
             <button type="button" class="active" data-hub-auth="student">Student sign-in</button>
             <button type="button" data-hub-auth="admin">Admin sign-in</button>
           </div>
           <div id="hub-student-login">
-            <p class="hub-muted">Use your verified EVSU Google account. Personal Google passwords are never requested by ScholarHub.</p>
+            <p class="hub-muted">Use your verified EVSU Google account or your EVSU email and password.</p>
             <div id="google-signin"></div>
+            <div class="hub-auth-divider">or sign in with email</div>
             <div id="hub-password-login">
-              <p class="hub-muted"><strong>Or sign in with EVSU account</strong></p>
               <form id="hub-student-password-form">
                 <div class="hub-field"><label for="hub-student-email">EVSU email</label><input id="hub-student-email" type="email" required autocomplete="username" placeholder="juan.delacruz@evsu.edu.ph"></div>
                 <div class="hub-field"><label for="hub-student-password">Password</label><input id="hub-student-password" type="password" required autocomplete="current-password"></div>
