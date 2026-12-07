@@ -1,60 +1,57 @@
 # EVSU ScholarHub
 
-EVSU ScholarHub is a scholarship portal with a PHP frontend and a FastAPI backend. Students sign in with Google using a verified `@evsu.edu.ph` account, maintain an academic profile, browse scholarships, open optional official opportunity/application links, submit applications with private supporting documents, and track status updates. Administrators manage scholarships and student accounts, add an optional external link to each scholarship, review applications, send manually targeted announcements, and inspect email delivery history.
+EVSU ScholarHub is a scholarship portal with a PHP frontend and a FastAPI backend. Students sign in with Google or their ScholarHub password using a verified `@evsu.edu.ph` account, maintain an academic profile, browse scholarships, open optional official opportunity/application links, submit applications with private supporting documents, and track status updates. Administrators manage scholarships and student accounts, add an optional external link to each scholarship, review applications, send manually targeted announcements, and inspect email delivery history.
 
 ## Requirements
 
 - XAMPP (Apache and MySQL) or PHP 8.0+ and MySQL/MariaDB
 - Python 3.10+
-- A Google OAuth web client ID with `http://localhost` and/or your deployment origin authorized
+- A Google OAuth web client ID with the local website origin authorized
 - Optional SMTP account for sending email notifications
 
-Install dependencies from the project directory:
+On each device, open PowerShell in the `student_system` project folder and create a fresh virtual environment. Do not copy the `.venv` folder from another computer; installed Python packages are specific to that device:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 ```
+
+Set the environment values in `.env`, especially `GOOGLE_CLIENT_ID`, `SCHOLARHUB_FRONTEND_URL`, and `INITIAL_ADMIN_PASSWORD`. Keep `.env` private; it is excluded from Git. `google-auth` is installed from `requirements.txt` and is required by the backend. If you transfer the project through Git, transfer your private `.env` separately or create it from `.env.example` on the new device.
 
 ## Configure Google Sign-In
 
-Create a Google OAuth client ID for a web application. Add the origin that serves the PHP page (for the XAMPP URL below, `http://localhost`) to its authorized JavaScript origins. Set the client ID in the PowerShell terminal that will run FastAPI:
-
-```powershell
-$env:GOOGLE_CLIENT_ID = "your-google-oauth-client-id"
-```
+Create a Google OAuth client ID for a web application. In Google Cloud Console, add the exact origin serving the PHP page to **Authorized JavaScript origins**. For XAMPP, use `http://localhost` (no path); for the PHP development server below, also add `http://127.0.0.1:8080`. Google will reject sign-in if the client ID is missing or the current origin is not authorized. Google sign-in requires this client ID; password sign-in remains available without it.
 
 Students can sign in with Google or their ScholarHub password and must use a verified `@evsu.edu.ph` address. ScholarHub never asks students for their Google password.
 
 ## Run with XAMPP
 
 1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
-2. In a PowerShell terminal, go to the project root and configure the first administrator and Google OAuth client:
+2. In PowerShell, go to the project folder. Replace the path below if you extracted the project somewhere else:
 
    ```powershell
-   Set-Location C:\xampp\htdocs\student_system
+   Set-Location C:\xampp\htdocs\SCHOLAR\student_system
    .\.venv\Scripts\Activate.ps1
-   $env:GOOGLE_CLIENT_ID = "your-google-oauth-client-id"
-   $env:INITIAL_ADMIN_EMAIL = "admin@evsu.edu.ph"
-   $env:INITIAL_ADMIN_PASSWORD = "use-a-unique-strong-password"
-   python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+   python -m uvicorn main:app --env-file .env --reload --host 127.0.0.1 --port 8000
    ```
 
-   On first startup, ScholarHub creates the separate `evsu_scholarhub` MySQL database if it does not exist, creates the tables and sample scholarships, and provisions the initial admin if no admin account already exists. The default MySQL connection is `root` with no password on `localhost:3306`; set `DATABASE_URL` if your XAMPP MySQL credentials or port differ.
+   On first startup, ScholarHub creates the separate `evsu_scholarhub` MySQL database if it does not exist, creates the tables and sample scholarships, and provisions the initial admin if no admin account already exists. The example database URL assumes XAMPP MySQL uses `root` with no password on `localhost:3306`; update `DATABASE_URL` in `.env` if your MySQL credentials or port differ.
 
-3. Open <http://localhost/student_system/public/> in a browser.
+3. Open <http://localhost/SCHOLAR/student_system/public/> in a browser if you used the example folder path. If your project is in another folder under `htdocs`, open that folder's `/public/` URL and update `SCHOLARHUB_FRONTEND_URL` in `.env` to match.
 
 The existing `students.db` SQLite file is not used or modified by the default MySQL configuration. To run tests, use `python -m pytest -q`; the test suite uses a temporary in-memory SQLite database.
 
 ## Local development without MySQL
 
-To use SQLite for development, set `DATABASE_URL` in the same terminal before starting the API:
+To use SQLite for development, change `DATABASE_URL` in `.env` to `sqlite:///./scholarhub-dev.sqlite3`, then start the API with the same `--env-file .env` option:
 
 ```powershell
-$env:DATABASE_URL = "sqlite:///./scholarhub-dev.sqlite3"
-$env:GOOGLE_CLIENT_ID = "your-google-oauth-client-id"
-python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+Set-Location C:\xampp\htdocs\SCHOLAR\student_system
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn main:app --env-file .env --reload --host 127.0.0.1 --port 8000
 ```
 
 Run the PHP built-in server in a second terminal:

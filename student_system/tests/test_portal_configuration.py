@@ -22,6 +22,15 @@ def test_xampp_frontend_origin_can_call_api(client):
     assert response.headers["access-control-allow-origin"] == "http://localhost"
 
 
+def test_root_redirect_uses_configured_frontend_url(client, monkeypatch):
+    monkeypatch.setenv("SCHOLARHUB_FRONTEND_URL", "http://localhost/custom/public/")
+
+    response = client.get("/", follow_redirects=False)
+
+    assert response.status_code == 307
+    assert response.headers["location"] == "http://localhost/custom/public/"
+
+
 def test_google_sign_in_creates_evSU_student_account(client, monkeypatch):
     claims = {
         "email": "student@evsu.edu.ph",

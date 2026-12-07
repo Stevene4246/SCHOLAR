@@ -438,7 +438,11 @@ def public_config():
 
 @app.get("/", include_in_schema=False)
 def read_root():
-    return RedirectResponse(url="http://localhost/student_system/public/")
+    frontend_url = os.getenv(
+        "SCHOLARHUB_FRONTEND_URL",
+        "http://localhost/SCHOLAR/student_system/public/",
+    )
+    return RedirectResponse(url=frontend_url)
 
 
 @app.post("/api/auth/client/google")
