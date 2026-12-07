@@ -25,7 +25,7 @@ Create a Google OAuth client ID for a web application. Add the origin that serve
 $env:GOOGLE_CLIENT_ID = "your-google-oauth-client-id"
 ```
 
-Students use the Google sign-in button and must have a verified `@evsu.edu.ph` address. ScholarHub never asks students for their Google password. They can optionally enable Google Authenticator as an additional ScholarHub sign-in step.
+Students can sign in with Google or their ScholarHub password and must use a verified `@evsu.edu.ph` address. ScholarHub never asks students for their Google password.
 
 ## Run with XAMPP
 

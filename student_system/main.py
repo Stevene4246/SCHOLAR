@@ -1,19 +1,15 @@
-import base64
 import hashlib
 import hmac
-import io
 import logging
 import os
 import secrets
 import smtplib
 import uuid
 from contextlib import asynccontextmanager
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from email.message import EmailMessage
 from pathlib import Path
 
-import pyotp
-import qrcode
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
@@ -420,33 +416,12 @@ def verify_google_credential(credential: str) -> dict:
 
 
 def issue_student_session(db: Session, user: models.User) -> dict:
-    if user.totp_enabled:
-        challenge = secrets.token_urlsafe(32)
-        user.pending_2fa_token = challenge
-        user.pending_2fa_expires_at = datetime.utcnow() + timedelta(minutes=5)
-        db.commit()
-        return {"requires_totp": True, "challenge_token": challenge}
-
     token = secrets.token_urlsafe(32)
     user.session_token = token
     user.pending_2fa_token = None
     user.pending_2fa_expires_at = None
     db.commit()
     return {
-        "requires_totp": False,
-        "token": token,
-        "user": {"id": user.id, "full_name": user.full_name, "email": user.email, "role": user.role},
-    }
-
-
-def complete_student_session(db: Session, user: models.User) -> dict:
-    token = secrets.token_urlsafe(32)
-    user.session_token = token
-    user.pending_2fa_token = None
-    user.pending_2fa_expires_at = None
-    db.commit()
-    return {
-        "requires_totp": False,
         "token": token,
         "user": {"id": user.id, "full_name": user.full_name, "email": user.email, "role": user.role},
     }
@@ -497,24 +472,6 @@ def google_student_login(payload: schemas.GoogleLoginRequest, db: Session = Depe
     return issue_student_session(db, user)
 
 
-@app.post("/api/auth/client/totp/verify")
-def verify_student_totp(
-    payload: schemas.TotpVerificationRequest,
-    db: Session = Depends(get_db),
-):
-    user = db.scalar(
-        select(models.User).where(
-            models.User.pending_2fa_token == payload.challenge_token,
-            models.User.pending_2fa_expires_at > datetime.utcnow(),
-        )
-    )
-    if not user or not user.totp_enabled or not user.totp_secret:
-        raise HTTPException(status_code=401, detail="Authenticator challenge is invalid or expired.")
-    if not pyotp.TOTP(user.totp_secret).verify(payload.code, valid_window=1):
-        raise HTTPException(status_code=401, detail="Invalid authenticator code.")
-    return complete_student_session(db, user)
-
-
 @app.post("/api/auth/client/register")
 def register_student(payload: schemas.StudentRegister, db: Session = Depends(get_db)):
     email = str(payload.email).strip().lower()
@@ -523,28 +480,15 @@ def register_student(payload: schemas.StudentRegister, db: Session = Depends(get
     if db.scalar(select(models.User).where(models.User.email == email)):
         raise HTTPException(status_code=409, detail="An account already exists for this EVSU email.")
 
-    secret = pyotp.random_base32()
     user = models.User(
         full_name=payload.full_name.strip(),
         email=email,
         password_hash=hash_password(payload.password),
         role="client",
-        totp_secret=secret,
-        totp_enabled=True,
     )
     db.add(user)
     db.commit()
-    db.refresh(user)
-
-    uri = pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name="EVSU ScholarHub")
-    qr_image = qrcode.make(uri)
-    buffer = io.BytesIO()
-    qr_image.save(buffer, format="PNG")
-    return {
-        "email": email,
-        "totp_secret": secret,
-        "qr_code_base64": "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii"),
-    }
+    return {"email": email, "message": "Student account created. You can now sign in."}
 
 
 @app.post("/api/auth/client/login")
@@ -557,11 +501,7 @@ def login_student(payload: schemas.StudentLogin, db: Session = Depends(get_db)):
     )
     if not user or not user.is_active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid student credentials.")
-    if not user.totp_enabled or not user.totp_secret:
-        raise HTTPException(status_code=403, detail="Google Authenticator is not set up for this account.")
-    if not pyotp.TOTP(user.totp_secret).verify(payload.otp_code, valid_window=1):
-        raise HTTPException(status_code=401, detail="Invalid authenticator code.")
-    return complete_student_session(db, user)
+    return issue_student_session(db, user)
 
 
 @app.post("/api/auth/admin/login")
@@ -604,59 +544,6 @@ def update_client_profile(
     db.commit()
     db.refresh(client)
     return serialize_profile(client)
-
-
-def totp_setup_response(user: models.User) -> dict:
-    secret = pyotp.random_base32()
-    user.totp_pending_secret = secret
-    uri = pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="EVSU ScholarHub")
-    qr_image = qrcode.make(uri)
-    buffer = io.BytesIO()
-    qr_image.save(buffer, format="PNG")
-    return {
-        "qr_code_base64": "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii"),
-        "secret": secret,
-    }
-
-
-@app.post("/api/client/totp/setup")
-def setup_optional_totp(
-    client: models.User = Depends(require_client),
-    db: Session = Depends(get_db),
-):
-    result = totp_setup_response(client)
-    db.commit()
-    return result
-
-
-@app.post("/api/client/totp/enable")
-def enable_optional_totp(
-    payload: schemas.TotpCodeRequest,
-    client: models.User = Depends(require_client),
-    db: Session = Depends(get_db),
-):
-    if not client.totp_pending_secret or not pyotp.TOTP(client.totp_pending_secret).verify(payload.code, valid_window=1):
-        raise HTTPException(status_code=400, detail="Authenticator code is invalid. Scan the current setup QR and retry.")
-    client.totp_secret = client.totp_pending_secret
-    client.totp_pending_secret = None
-    client.totp_enabled = True
-    db.commit()
-    return {"message": "Additional authenticator verification is enabled."}
-
-
-@app.post("/api/client/totp/disable")
-def disable_optional_totp(
-    payload: schemas.TotpCodeRequest,
-    client: models.User = Depends(require_client),
-    db: Session = Depends(get_db),
-):
-    if not client.totp_enabled or not client.totp_secret or not pyotp.TOTP(client.totp_secret).verify(payload.code, valid_window=1):
-        raise HTTPException(status_code=400, detail="Authenticator code is invalid.")
-    client.totp_secret = None
-    client.totp_pending_secret = None
-    client.totp_enabled = False
-    db.commit()
-    return {"message": "Additional authenticator verification is disabled."}
 
 
 def serialize_scholarship_list(rows: list[models.Scholarship]) -> list[schemas.ScholarshipResponse]:
